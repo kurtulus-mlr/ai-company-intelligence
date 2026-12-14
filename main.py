@@ -6,15 +6,24 @@ from openai import OpenAI
 
 from scraper import fetch_website_contents
 
-load_dotenv()
+load_dotenv(override=True)
 
-api_key = os.getenv("OPENAI_API_KEY", "").strip()
-if api_key:
-    openai = OpenAI(api_key=api_key)
-    model = "gpt-6-luna"
-else:
+api_key = os.getenv("OPENAI_API_KEY")
+
+if not api_key:
+    print("OpenAI API anahtarı bulunamadı. Yerel Ollama modeli kullanılacak.")
     openai = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
     model = "gemma3:4b"
+elif api_key.strip() != api_key:
+    print("OpenAI API anahtarının başındaki veya sonundaki boşluk ve sekmeleri kaldır.")
+    raise SystemExit(1)
+elif not api_key.startswith("sk-proj-"):
+    print("OpenAI API anahtarı sk-proj- ile başlamıyor. Proje anahtarını kontrol et.")
+    raise SystemExit(1)
+else:
+    print("OpenAI API anahtarı bulundu ve biçim kontrolünden geçti.")
+    openai = OpenAI(api_key=api_key)
+    model = "gpt-6-luna"
 
 system_prompt = """
 You are a professional company research and technology analyst. Your responsibility is to analyze website content and produce objective, structured, and evidence-based company reports.
